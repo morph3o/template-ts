@@ -1,0 +1,27 @@
+# Entorno aislado para que el agente trabaje dentro de un contenedor y no directamente en tu máquina.
+# Solo el repo se monta en /workspace; no se montan tu home, tus llaves SSH ni tus credenciales.
+services:
+  workspace:
+    image: mcr.microsoft.com/devcontainers/typescript-node:22
+    command: sleep infinity
+    volumes:
+      - ..:/workspace:cached
+      - node-modules:/workspace/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  node-modules:
