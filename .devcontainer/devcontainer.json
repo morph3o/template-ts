@@ -1,0 +1,20 @@
+{
+  "name": "template-ts",
+  "dockerComposeFile": ["docker-compose.devcontainer.yml"],
+  "service": "workspace",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  "remoteEnv": {
+    "DATABASE_URL": "postgres://app:app@db:5432/app"
+  },
+  "forwardPorts": [5173, 3000],
+  "postCreateCommand": "corepack enable && pnpm install && pnpm db:migrate && pnpm --filter @app/web exec playwright install --with-deps chromium",
+  "customizations": {
+    "vscode": {
+      "extensions": ["biomejs.biome", "ms-playwright.playwright", "anthropic.claude-code"]
+    }
+  }
+}
